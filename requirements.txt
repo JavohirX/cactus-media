@@ -1,0 +1,6 @@
+# Python 3.12, for the scripts that run in your normal Python (not inside Blender):
+#   post.py (compositing), contact.py / sheet.py (contact sheets), encode_clay.py, make_clip.py
+# Blender's bundled Python already has numpy; `bpy` / `bmesh` / `mathutils` come with Blender itself.
+numpy
+opencv-python
+Pillow

@@ -1,0 +1,82 @@
+# =============================================================================
+#  cactus-media .gitignore
+#
+#  Rule of thumb: the repo holds SOURCE (scenes, dope sheets, scripts, docs).
+#  Anything a script can regenerate, or that someone else publishes, stays out.
+#  Ignored files are NOT deleted - they stay on your disk, git just won't see them.
+# =============================================================================
+
+# --- 1. Upstream programs: fetched / built by scripts, never committed -------
+# POV-Ray source tarball + extracted tree, the compiled CLI, installers.
+# See build_povray.sh and the README ("Setup") for how to recreate them.
+/src/
+/povray-cli/
+/_downloads/
+# Portable Blender 4.5 used by blender_spike (pinned version, see unpack_blender.py)
+/blender_spike/blender/
+/blender_spike/_dl/
+*.exe
+*.dll
+*.zip
+*.7z
+*.tar.gz
+
+# --- 2. Rendered output: gigabytes, fully reproducible -----------------------
+# Per-pass frame folders of every film (colour / depth / composited / test)
+frames/
+frames_*/
+# Blender-side renders and POV-Ray reference renders for the comparison
+/blender_spike/out/
+/blender_spike/out_*/
+/blender_spike/ref_pov/
+/blender_spike/ref_pov_720/
+/blender_spike/pairs/
+/blender_spike/work/
+/blender_spike/*.png
+# Contact sheets and test stills written by the test harnesses
+# (a few hand-picked ones live in docs/images/ instead)
+preview/
+# Finished videos: published as GitHub Release assets, not in git history
+*.mp4
+*.mov
+*.mkv
+*.gif
+
+# --- 3. Generated animation data ---------------------------------------------
+# anim.py writes one fNNNN.inc per frame (+ post.json). Run `python anim.py`.
+/not_yet/anim/
+/short/anim/
+
+# --- 4. Logs and run scratch --------------------------------------------------
+*.log
+*.err
+log_*.txt
+*_log.txt
+render_out_*.txt
+render_err_*.txt
+driver_*.txt
+gate_results.txt
+
+# --- 5. Python / Blender byproducts ------------------------------------------
+__pycache__/
+*.pyc
+*.blend
+*.blend1
+# Hand-made snapshots from before this was a git repo - git history replaces them
+_backup/
+*_backup.py
+
+# --- 6. Secrets: never, in any project that talks to APIs --------------------
+.env
+.env.*
+*.pem
+*.key
+.claude/settings.local.json
+
+# --- 7. Editor / OS noise ----------------------------------------------------
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
