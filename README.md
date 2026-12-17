@@ -223,6 +223,71 @@ python not_yet/anim.py                       # Blender reads not_yet/anim/fNNNN.
 
 ---
 
+## The film crew: Claude Code agents (`.claude/`)
+
+Later films (*Trip-Trap*, a stop-motion Billy Goats Gruff in Blender, still in production and not in this repo yet) are made
+with a **crew of [Claude Code](https://code.claude.com) subagents**, one per film role. Each role is a skill (the craft and the procedure)
+plus an agent file (model, tools, memory, and a guard hook):
+
+| Role | Agent | What it does |
+|---|---|---|
+| Producer | the main session ([`film-producer`](.claude/skills/film-producer/SKILL.md)) | schedules, spawns, renders, measures, logs; makes no creative calls |
+| Director | `director` | concept, bible, notes on dailies, the stop decision |
+| Storyboard / camera | `storyboard` | shot list, exact cameras, composition and continuity checks |
+| Art Director | `art-director` | look bible, colour script, materials, lights, set dressing |
+| Landscape Designer | `landscape-designer` | terrain, river, banks, water, plants as one place |
+| Animator | `animator` | acting and timing for rigid-part puppets, keyed in Python on twos |
+| Editor | `editor` | animatic, cut, pacing without playback |
+| Sound | `sound` | spotting, real recorded library sounds (picked by ear), mix to a loudness target |
+| QA / continuity | `qa-checker` | every past note from the user becomes a regression test; the gate before the user |
+| Cold viewer | `cold-viewer` | sees only the frames, never the bible, and says what it understood |
+| Rigger | `rigger` | joints, IK, contact, attachments, collisions; proves fixes with numbers |
+| Scout | `scout` | reference packs and licensed CC0 assets with a traffic budget |
+| Pipeline TD | `pipeline-td` | render speed, stability, crash analysis, ETAs |
+| **Puppet Maker** | `puppet-maker` | designs and builds a character puppet, judged in real renders after every change |
+
+**Safety is in hooks, not in prompts.** Role agents can't start Blender, POV-Ray or ffmpeg ([`crew_guard.py`](.claude/hooks/crew_guard.py));
+the main session renders through guarded scripts (one heavy job at a time, RAM watchdog, low priority, 4 cores), because unguarded
+renders froze and crashed the laptop this was made on. The cold viewer may only read its own package ([`cold_guard.py`](.claude/hooks/cold_guard.py)).
+
+### The puppet maker
+
+![The wolf puppet: standing, sitting, head](docs/images/puppet_maker_wolf_turnaround.jpg)
+
+*Trip-Trap's monster, a wolf gone to seed living under the bridge. Four takes were rejected (two sculpts judged from dot previews,
+a downloaded game model, the same model with fangs). Take five was approved. It was built from the ground up in the film's own
+puppet language, from a design written in shape terms, and judged in a real EEVEE turnaround after every change.*
+
+![The wolf in his camp under the bridge](docs/images/puppet_maker_wolf_camp.jpg)
+
+The `puppet-maker` agent turns that method into a role ([skill](.claude/skills/film-puppet-maker/SKILL.md), [agent](.claude/agents/puppet-maker.md)):
+design sheet → bare silhouette rounds (~30 s each) → fur and material rounds → placed and measured in the set → art-director
+review → QA gate → the user. It is the only crew role allowed to render, and only through one door,
+[`trip_trap/puppet_render.sh`](trip_trap/puppet_render.sh). The door runs a pre-flight first ([`puppet_preflight.ps1`](trip_trap/puppet_preflight.ps1)):
+no other heavy job, no recent crash events, at most one GPU driver reset in 30 minutes, a cool GPU, enough free RAM.
+Its own hook, [`puppet_guard.py`](.claude/hooks/puppet_guard.py), blocks every other way to start Blender and any write to the guards.
+
+| File | What |
+|---|---|
+| [`trip_trap/src/puppet_kit.py`](trip_trap/src/puppet_kit.py) | the kit: geometry, fur, rig (2-bone IK), common parts (eyes, lids, teeth), posing, cache, `report` and `fingerprint` |
+| [`trip_trap/src/puppet_bl.py`](trip_trap/src/puppet_bl.py) | builds any kit puppet in Blender, one object per rig key; `apply(pose, variant)` |
+| [`trip_trap/src/look_puppet.py`](trip_trap/src/look_puppet.py) | the turnaround stage (paper sweep, three lights) |
+| [`trip_trap/src/wolfp.py`](trip_trap/src/wolfp.py), [`wolf_mats.py`](trip_trap/src/wolf_mats.py) | the worked example: the wolf, ~493k fur strands, sacking vest, rig with stand and sit poses |
+| [`trip_trap/production/lair_camp/wolf_design.md`](trip_trap/production/lair_camp/wolf_design.md) | its design sheet and iteration log |
+| [`one_too_many/src/sq.py`](one_too_many/src/sq.py) | the SDF modelling, star mesher and fur grower underneath |
+
+Try it (Windows, Blender 4.5 at `blender_spike/blender/`, Python with numpy and scipy):
+
+```bash
+python -I trip_trap/src/wolfp.py --nofur                                  # build the parts, print box + feet height
+bash trip_trap/puppet_render.sh turn wolfp D:/tmp/wolf --pose sit --nofur  # ~30 s turnaround
+```
+
+The agents are tuned to this repo (paths, the Trip-Trap file layout, the user's past notes as test cases). Copy `.claude/` into
+another project as a starting point, not as a drop-in. Subagents and their hooks load when a Claude Code session starts.
+
+---
+
 ## Rough edges
 
 Being straight about what a newcomer will hit:

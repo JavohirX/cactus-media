@@ -80,3 +80,8 @@ Thumbs.db
 desktop.ini
 .DS_Store
 *.swp
+
+# --- 8. Claude Code crew: personal state stays local -------------------------
+# Agent memories hold the user's taste notes and per-session lessons; the crew (agents, skills, hooks) is committed.
+.claude/agent-memory/
+.claude/.claude/
