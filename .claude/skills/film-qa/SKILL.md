@@ -103,7 +103,11 @@ Check these on every gate:
 1. **Body mechanics, not only contact.**
    - On every action strip, look at the legs, spine and neck on their own: bent legs while reaching, a hunched torso, an impossible joint.
    - Compare against how the real animal does it.
-2. **Moves are finished.** Each move must reach its end pose and hold it before the cut, even when the storyboard says "cut mid-move". A viewer can't see the intent; flag it, and let the user waive it.
+   - **Trip-Trap: run the numbers first.** From `trip_trap/`, run `python -I build/qa_motion.py`. It needs no render and takes about 3 s.
+     - It checks every story shot and goat: knee bend, shank slant and torso pitch while standing; planted-hoof drift; and that every big move has stopped and held 36 frames before its cut (a match-on-action cut is allowed).
+     - Each FAIL it prints is a FAIL in your report. Quote its line.
+     - It caught both held-out misses: bent legs in final17 S9 (46 deg knees) and the head turn cut at f520. It passes the approved final18 cut.
+2. **Moves are finished.** `qa_motion.py` checks this from the rig, so judge it by eye only for things the rig doesn't move. Each move must reach its end pose and hold it before the cut, even when the storyboard says "cut mid-move". A viewer can't see the intent; flag it, and let the user waive it.
 3. **Absences and voids.**
    - For every dark, black or empty area, say what the story needs there: under a bridge is a home, a river runs out of frame.
    - Also check every line where land and water end: does the river visibly stop?

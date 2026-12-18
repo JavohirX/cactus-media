@@ -65,6 +65,22 @@ Contaminated rows appear in the table but don't count toward the hit rate.
   - It also obeyed the storyboard intent (cut mid-turn) over the viewer's experience.
 - **Report:** `trip_trap/production/qa/calib_final17/gate/report.md`
 
+### Fix 1: motion checks from the rig (2026-12-18)
+
+- **The tool:** `trip_trap/build/qa_motion.py`. It uses no render and no Blender, and takes about 3 s.
+- **What it checks:**
+  - legs: knee and shank slant within 5°, torso level, on planted legs while standing
+  - planted-hoof drift
+  - every big move held 36 frames before its cut
+- **On the final17 motion code** (rebuilt from the Dec 15 `.bak18` copies in a scratch folder): FAIL.
+  - knees bent up to 46° in S9 from 11.3 to 16.6 s (note 3)
+  - the 22° head turn cut at f520 (note 4)
+  - the same bent legs on all three goats in S1, S2 and S2B
+- **On the approved final18 code:** PASS, with no false alarms.
+- **Tuning caveat:** the limits were tuned on the approved cut, which is a false-alarm control, and not on final17. Final17 was run once after tuning.
+- **Effect on the score:** with this tool, the gate would have caught 8 of 12 (the bar). The voids, notes 6 and 7, remain the misses.
+- **Loophole closed:** R60 no longer lets a storyboard "cut mid-move" excuse an unfinished move. Only the user can waive it.
+
 ## Corrections made to agent memory by the Producer
 
 - 2026-12-17: `director/user-film-taste.md`, `director/review-lessons.md`, `art-director/feedback_backgrounds_by_eye.md`.
