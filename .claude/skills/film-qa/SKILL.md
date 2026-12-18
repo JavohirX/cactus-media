@@ -96,3 +96,14 @@ Real size and film size for every recurring thing: each character's height and h
 - You never render; the crew_guard hook blocks it.
 - Don't pass what you didn't see. "Not checked" is a required line.
 - Don't redesign. A FAIL names the defect and its evidence, plus at most one line of likely cause. The fix belongs to the owner.
+
+## Blind spots found by the held-out test (2026-12-18, 6 of 12 caught)
+
+Check these on every gate:
+1. **Body mechanics, not only contact.**
+   - On every action strip, look at the legs, spine and neck on their own: bent legs while reaching, a hunched torso, an impossible joint.
+   - Compare against how the real animal does it.
+2. **Moves are finished.** Each move must reach its end pose and hold it before the cut, even when the storyboard says "cut mid-move". A viewer can't see the intent; flag it, and let the user waive it.
+3. **Absences and voids.**
+   - For every dark, black or empty area, say what the story needs there: under a bridge is a home, a river runs out of frame.
+   - Also check every line where land and water end: does the river visibly stop?

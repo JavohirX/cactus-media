@@ -2,6 +2,12 @@
 
 Status: BUILT on 2026-12-08, with nothing tested by a live agent yet. The plan was written after opening every source in `docs/roles.txt`.
 
+**Changed 2026-12-17: the Director no longer decides.**
+- **What changed:** the user makes every creative call. The Director is now their taste proxy: it pitches, predicts the user's pick, learns from each verdict, and only recommends a stop.
+- **Where to look:** the "Taste choices" section of `.claude/skills/film-producer/SKILL.md`, and `docs/crew-calibration.md` for the scoreboard.
+- **Old wording:** lines below that say "the Director decides" describe the original plan.
+- **New support roles:** qa-checker, cold-viewer, rigger, scout, pipeline-td and puppet-maker.
+
 **What's built**
 - Skills: `.claude/skills/film-*`.
 - Agents: `.claude/agents/*.md`.

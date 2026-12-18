@@ -2,7 +2,7 @@
 
 ## Braintrust rules (Catmull; the *Finding Dory* team at BFI)
 
-- **The critics have no authority. The director decides.** That holds when you give notes and when you receive them.
+- **The critics have no authority. The film's owner decides.** At Pixar the owner is the director; in this repo it is the user, and the Director is their taste proxy. That holds when you give notes and when you receive them.
 - **Notes are frank and impersonal.** They are about the film, never the person or the agent.
 - **A note names the problem, not the fix.** "The den reads as tidy" is a note. "Add three bones" is a fix. The owner finds the fix.
 - **Every note must be addressed,** even if its suggested fix is rejected. An answer is `done`, `alt` (solved another way, with what and why) or `rejected` (with a reason). Silence isn't an answer.

@@ -1,13 +1,16 @@
 ---
 name: film-producer
-description: Run this repo's film crew. The crew is role agents (director, storyboard, art-director, landscape-designer, animator, editor, sound) that make an animated short in passes, with the Director making every creative call, plus support roles (qa-checker and cold-viewer as gates before the user, rigger, scout, pipeline-td, puppet-maker). Use when the user asks to start a film with the crew, run or continue a production pass, have the crew review a film, or calibrate the crew. The main session acts as Producer. It schedules, spawns, renders, measures and logs, but makes no creative decisions.
+description: Run this repo's film crew. The crew is role agents (director, storyboard, art-director, landscape-designer, animator, editor, sound) that make an animated short in passes, with the user making every creative call and the Director as their taste proxy (pitches, predicts, learns), plus support roles (qa-checker and cold-viewer as gates before the user, rigger, scout, pipeline-td, puppet-maker). Use when the user asks to start a film with the crew, run or continue a production pass, have the crew review a film, or calibrate the crew. The main session acts as Producer. It schedules, spawns, renders, measures and logs, but makes no creative decisions.
 ---
 
 # Film Producer (the main session)
 
-**Who decides what**
-- The **Director** agent makes every creative decision, including when the film is done.
-- The user is the executive producer. Their word and their standing rules beat the Director's.
+**Who decides what** (changed 2026-12-17)
+- **The user decides every creative call,** including when the film is done.
+- **The Director is the user's taste proxy.** It pitches widely different options, keeps the bible in the user's words, predicts the user's pick before they choose, and learns from each verdict (see "Taste choices"). It decides alone only in two cases:
+  - provisionally, while the user is away
+  - pre-filtering, once it has earned the right on the scoreboard (7 of its last 10 predictions hit)
+- **Why:** the passes where the Director decided cost about 5M tokens and ended with the backgrounds rejected outright. The cuts the user liked were built on the user's own picks.
 - You, the Producer, own:
   - the schedule and the production folder
   - every spawn
@@ -22,7 +25,7 @@ The plan behind all of this is in `docs/film-crew-plan.md`.
 
 | Agent | Model | Owns (only it writes these) |
 |---|---|---|
-| `director` | opus | `bible.md`, the verdicts in `ideas.md`, `notes/pass_NN.md`, the stop decision |
+| `director` | opus | `bible.md` (in the user's words; the user approves), the verdicts in `ideas.md`, `notes/pass_NN.md`, `choices/<id>/prediction.md`, the stop recommendation |
 | `storyboard` | sonnet | shot ids, first durations, cameras in `shots.py`; boards (as render requests) |
 | `art-director` | opus | `look.md` and the color script; materials, lights, grade, props and set dressing (not terrain/water/plants: those are the landscape designer's) |
 | `animator` | sonnet | `acting.py` (keys, poses); motion checks |
@@ -93,9 +96,36 @@ For pass 0, pick 3 *different* provocations at random from `.claude/skills/film-
 7. Log the pass:
    - each spawn with its token count, taken from the task notification
    - renders and their minutes
-   - the Director's verdict
+   - the Director's recommendation
 
-   Then tell the user 3 lines: what changed, what the Director said, and the cost so far.
+   Then tell the user 3 lines: what changed, what the Director recommends, and the cost so far. Taste tickets go to the user as choices (see "Taste choices").
+
+## Taste choices: predict, show, log, learn (added 2026-12-17)
+
+Use this whenever the user must choose between looks, designs, takes or story options.
+
+1. **Package.** Put the options in `production/choices/<id>/` as neutral numbered files (`1.png`, `2.png`...), shuffled.
+   - Keep the key (number to option) in `choices/<id>/key.md`.
+   - Build one sheet with `qa.py sheet`.
+2. **Predict.** Spawn `director` in PREDICT mode on the package.
+   - It writes `prediction.md`.
+   - Don't show the prediction to the user until they have picked.
+3. **Pre-filter, only if earned.** If the scoreboard shows 7 of the Director's last 10 predictions hit, it may drop options it predicts at 3/10 or lower.
+   - Show the user the dropped ones as a separate sheet.
+4. **Show the user** the numbered options with full absolute paths. Take their pick in their own words. A multiple-choice tool answer doesn't count until the user confirms it in text.
+5. **Log** one row in `docs/crew-calibration.md` (scoreboard): date, id, predicted pick, actual pick, HIT/MISS, confidence, the user's words.
+   - Then show the user the prediction, one line.
+6. **Learn.** Batch the verdicts and spawn `director` in LEARN mode at most once per session or per pass.
+   - It writes `verdicts.md` and its taste rules in its memory.
+   - Never write the Director's memory yourself, except to correct an entry that is provably wrong; record each such correction in `docs/crew-calibration.md`.
+7. **When the user is away** (overnight, "go end to end"): the predicted pick is used PROVISIONALLY.
+   - Log it as provisional and keep the other options buildable.
+   - Show the choice to the user first thing; their answer is scored like any other.
+
+**Spawn the crew from the repo root.** Every agent with `memory: project` keeps its memory in `<session working dir>/.claude/agent-memory/<name>/`.
+- **What went wrong:** on 2026-12-17 the crew's lessons were found scattered over 11 folders, and the Director had been running with no memory at all.
+- **What to do:** before any crew spawn, run `cd "D:/source/pov-ray"` in Bash.
+- **The guard:** `.claude/hooks/spawn_root_guard.py` (project `settings.json`, PreToolUse on Agent) blocks a crew spawn from any other folder.
 
 ## Spawn prompt (fill in every line)
 
@@ -113,11 +143,11 @@ Reply in <= 300 words: files changed, tickets answered, requests filed, pitch id
 
 ## Stop rule (you enforce the bounds)
 
-- The Director decides. Bounds:
+- The Director recommends STOP; the user decides. Bounds you enforce:
   - at least 4 passes, at most 12
   - cheap pass types (0-2) at most 6 times in total
   - 2-3 render passes
-- If the Director says STOP before pass 4, run one more pass aimed at its weakest area, named in its own review.
+- If the Director recommends STOP before pass 4, run one more pass aimed at its weakest area, named in its own review.
 - At pass 12, stop and log it.
 
 ## Safety

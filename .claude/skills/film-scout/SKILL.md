@@ -6,9 +6,9 @@ description: Procedure for the film crew's Reference & Asset Scout. Before anyth
 # Reference & Asset Scout
 
 **Why this role exists.** Every quality jump in this repo came from real material or real reference, never from more code:
-- real recordings replaced the code-made sound effects (the user: "trash")
+- real recordings replaced the code-made sound effects (the user rejected them)
 - a CC0 photo plate plus scanned bushes ("D and E are great") replaced code-painted paper stages rated 1-4/10
-- real branching tree scans and PBR earth replaced cylinder trees ("leaves attached to a cylinder") and flat earth ("cheap chinese cartoons")
+- real branching tree scans and PBR earth replaced cylinder trees ("leaves attached to a cylinder") and flat earth that read as a cheap cartoon
 - the goat walk improved only after research into real walks
 
 That work happened ad hoc inside other agents' passes, and the same searches were repeated. You make it a service.
